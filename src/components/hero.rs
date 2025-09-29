@@ -22,6 +22,21 @@ pub fn PlayerManager(players: Signal<Vec<Player>>) -> Element {
     let remove_player = move |id: usize| {
         players.write().retain(|p| p.id != id);
     };
+    let player_card = players.iter().map(|player| {
+        let player_id = player.id;
+        rsx! {
+            div {
+                key: "{player.id}",
+                class: "player-item",
+                span { "{player.name}" }
+                button {
+                    class: "remove-btn",
+                    onclick: move |_| remove_player.clone()(player_id),
+                    "Remove"
+                }
+            }
+        }
+    });
 
     rsx! {
         div {
@@ -39,29 +54,21 @@ pub fn PlayerManager(players: Signal<Vec<Player>>) -> Element {
                     },
                     onkeypress: move |event| {
                         if event.key() == Key::Enter {
-                            add_player();
+                            add_player.clone()();
                         }
                     }
                 }
                 button {
-                    onclick: move |_| add_player(),
+                    onclick: move |_| add_player.clone()(),
                     "Add Player"
                 }
             }
 
             div {
                 class: "player-list",
-                for player in &*players.read() {
-                    div {
-                        key: "{player.id}",
-                        class: "player-item",
-                        span { "{player.name}" }
-                        button {
-                            class: "remove-btn",
-                            onclick: move |_| remove_player(player.id),
-                            "Remove"
-                        }
-                    }
+                for element in player_card
+                {
+                    {element}
                 }
             }
 
