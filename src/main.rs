@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 
 use views::{Home, Navbar, Tournament};
 
-#[derive(Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum MatchmakingAlgorithmType {
     Americano,
     Mexicano,
@@ -17,7 +17,7 @@ impl Default for MatchmakingAlgorithmType {
     }
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct TournamentConfig {
     pub points_per_round: i32,
     pub is_ended: bool,
