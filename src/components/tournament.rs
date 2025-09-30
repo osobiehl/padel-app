@@ -197,4 +197,58 @@ impl Tournament {
     pub fn get_round_mut(&mut self, round_index: usize) -> Option<&mut Round> {
         self.rounds.get_mut(round_index)
     }
+
+    pub fn calculate_leaderboard(&self) -> Vec<PlayerStats> {
+        let mut player_stats = std::collections::HashMap::new();
+
+        // Initialize stats for all players
+        for player in &self.players {
+            player_stats.insert(player.id, PlayerStats {
+                player: player.clone(),
+                total_points: 0,
+                games_played: 0,
+            });
+        }
+
+        // Accumulate points and games from all completed matches
+        for round in &self.rounds {
+            for match_data in &round.matches {
+                if match_data.is_completed {
+                    // Add points for team 1 players
+                    for player in &match_data.team1.players {
+                        if let Some(stats) = player_stats.get_mut(&player.id) {
+                            stats.total_points += match_data.team1.score;
+                            stats.games_played += 1;
+                        }
+                    }
+
+                    // Add points for team 2 players
+                    for player in &match_data.team2.players {
+                        if let Some(stats) = player_stats.get_mut(&player.id) {
+                            stats.total_points += match_data.team2.score;
+                            stats.games_played += 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Convert to sorted vector
+        let mut leaderboard: Vec<PlayerStats> = player_stats.into_values().collect();
+
+        // Sort by total points (descending), then by games played (ascending for tie-breaking)
+        leaderboard.sort_by(|a, b| {
+            b.total_points.cmp(&a.total_points)
+                .then_with(|| a.games_played.cmp(&b.games_played))
+        });
+
+        leaderboard
+    }
+}
+
+#[derive(Clone, PartialEq)]
+pub struct PlayerStats {
+    pub player: Player,
+    pub total_points: i32,
+    pub games_played: usize,
 }

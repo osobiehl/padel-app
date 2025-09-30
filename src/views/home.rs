@@ -8,7 +8,14 @@ pub fn Home() -> Element {
     // Use global context instead of local signals
     let players: Signal<Vec<Player>> = use_context();
     let court_config: Signal<CourtConfig> = use_context();
-    let tournament_config: Signal<TournamentConfig> = use_context();
+    let mut tournament_config: Signal<TournamentConfig> = use_context();
+
+    // Reset tournament ended state when arriving at home page
+    use_effect(move || {
+        tournament_config.with_mut(|config| {
+            config.is_ended = false;
+        });
+    });
 
     rsx! {
         div {

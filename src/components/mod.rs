@@ -9,4 +9,4 @@ mod echo;
 pub use echo::{Court, CourtConfig, CourtManager, CourtType};
 
 mod tournament;
-pub use tournament::{Tournament, Match};
+pub use tournament::{Tournament, Match, PlayerStats};

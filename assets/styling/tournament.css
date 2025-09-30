@@ -581,3 +581,226 @@
         max-width: 300px;
     }
 }
+
+/* Leaderboard Screen Styles */
+.leaderboard-screen {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+}
+
+.leaderboard-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.leaderboard-header h1 {
+    font-size: 3rem;
+    margin: 0 0 1rem 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.leaderboard-header p {
+    font-size: 1.2rem;
+    margin: 0 0 2rem 0;
+    opacity: 0.9;
+}
+
+.tournament-summary {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.tournament-summary span {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.leaderboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.leaderboard-container h2 {
+    text-align: center;
+    font-size: 2rem;
+    margin: 0 0 2rem 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.leaderboard-table {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.leaderboard-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 120px 120px 120px;
+    align-items: center;
+    padding: 1rem;
+    transition: all 0.2s;
+}
+
+.leaderboard-row:not(.header):hover {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.leaderboard-row.header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.leaderboard-row.winner {
+    background: linear-gradient(135deg, #f6ad55, #ed8936);
+    color: white;
+    font-weight: 600;
+    position: relative;
+}
+
+.leaderboard-row.winner::before {
+    content: '👑';
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+}
+
+.leaderboard-row:not(.header):not(.winner) {
+    color: #2d3748;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.leaderboard-row:not(.header):not(.winner):last-child {
+    border-bottom: none;
+}
+
+.rank-cell {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.trophy {
+    font-size: 1.5rem;
+}
+
+.name-cell {
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding-left: 1rem;
+}
+
+.points-cell, .games-cell, .avg-cell {
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.points-cell {
+    color: #38a169;
+}
+
+.games-cell {
+    color: #3182ce;
+}
+
+.avg-cell {
+    color: #d69e2e;
+}
+
+.leaderboard-row.header .points-cell,
+.leaderboard-row.header .games-cell,
+.leaderboard-row.header .avg-cell,
+.leaderboard-row.winner .points-cell,
+.leaderboard-row.winner .games-cell,
+.leaderboard-row.winner .avg-cell {
+    color: inherit;
+}
+
+.leaderboard-actions {
+    text-align: center;
+    margin-top: 3rem;
+}
+
+.new-tournament-btn {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    text-decoration: none;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.new-tournament-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Mobile responsive leaderboard */
+@media (max-width: 768px) {
+    .leaderboard-screen {
+        padding: 1rem;
+    }
+
+    .leaderboard-header h1 {
+        font-size: 2rem;
+    }
+
+    .tournament-summary {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .leaderboard-row {
+        grid-template-columns: 60px 1fr 80px 80px 80px;
+        padding: 0.75rem 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .leaderboard-row.header {
+        font-size: 0.8rem;
+    }
+
+    .name-cell {
+        padding-left: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .rank-cell, .points-cell, .games-cell, .avg-cell {
+        font-size: 0.9rem;
+    }
+
+    .trophy {
+        font-size: 1.2rem;
+    }
+
+    .new-tournament-btn {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        width: 90%;
+        max-width: 300px;
+    }
+}
