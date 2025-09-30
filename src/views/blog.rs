@@ -271,6 +271,13 @@ fn MatchCard(
                             min: "0",
                             oninput: move |evt| {
                                 if let Ok(score) = evt.value().parse::<i32>() {
+                                    pending_scores.with_mut(|scores| {
+                                        scores.insert(match_data.id, (score, team2_score));
+                                    });
+                                }
+                            },
+                            onchange: move |evt| {
+                                if let Ok(score) = evt.value().parse::<i32>() {
                                     let is_first_entry = !first_entry_done.read().contains(&match_data.id);
 
                                     pending_scores.with_mut(|scores| {
@@ -311,6 +318,13 @@ fn MatchCard(
                             value: "{team2_score}",
                             min: "0",
                             oninput: move |evt| {
+                                if let Ok(score) = evt.value().parse::<i32>() {
+                                    pending_scores.with_mut(|scores| {
+                                        scores.insert(match_data.id, (team1_score, score));
+                                    });
+                                }
+                            },
+                            onchange: move |evt| {
                                 if let Ok(score) = evt.value().parse::<i32>() {
                                     let is_first_entry = !first_entry_done.read().contains(&match_data.id);
 
