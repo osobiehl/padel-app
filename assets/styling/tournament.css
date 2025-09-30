@@ -370,6 +370,22 @@
     font-size: 1rem;
 }
 
+.setting-item select {
+    padding: 0.5rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 1rem;
+    background: white;
+    cursor: pointer;
+    min-width: 150px;
+}
+
+.setting-item select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
 .setting-description {
     margin: 0.5rem 0 0 0;
     font-size: 0.9rem;

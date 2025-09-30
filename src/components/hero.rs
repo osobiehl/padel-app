@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 
-#[derive(Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Player {
     pub id: usize,
     pub name: String,

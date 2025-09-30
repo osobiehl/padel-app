@@ -1,5 +1,5 @@
 use crate::components::{CourtConfig, CourtManager, Player, PlayerManager};
-use crate::{Route, TournamentConfig};
+use crate::{Route, TournamentConfig, MatchmakingAlgorithmType};
 use dioxus::prelude::*;
 
 /// The Home page component that will be rendered when the current route is `[Route::Home]`
@@ -93,6 +93,37 @@ fn TournamentSettings(tournament_config: Signal<TournamentConfig>) -> Element {
                 p {
                     class: "setting-description",
                     "Total points that should be scored in each match (default: 21)"
+                }
+            }
+
+            div {
+                class: "setting-item",
+                label {
+                    "Matchmaking Algorithm: "
+                    select {
+                        value: match tournament_config.read().matchmaking_algorithm {
+                            MatchmakingAlgorithmType::Americano => "americano",
+                            MatchmakingAlgorithmType::Mexicano => "mexicano",
+                        },
+                        onchange: move |event| {
+                            let algorithm = match event.value().as_str() {
+                                "mexicano" => MatchmakingAlgorithmType::Mexicano,
+                                _ => MatchmakingAlgorithmType::Americano,
+                            };
+                            tournament_config.with_mut(|config| {
+                                config.matchmaking_algorithm = algorithm;
+                            });
+                        },
+                        option { value: "americano", "Americano" }
+                        option { value: "mexicano", "Mexicano" }
+                    }
+                }
+                p {
+                    class: "setting-description",
+                    match tournament_config.read().matchmaking_algorithm {
+                        MatchmakingAlgorithmType::Americano => "Focuses on partnership variety and randomization",
+                        MatchmakingAlgorithmType::Mexicano => "Prioritizes equal games and skill-based matchups",
+                    }
                 }
             }
         }

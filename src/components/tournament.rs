@@ -1,5 +1,6 @@
-use dioxus::prelude::*;
-use crate::components::{Player, CourtConfig, Court, CourtType};
+use crate::components::{Player, CourtConfig, Court};
+use crate::matchmaking::{MatchmakingAlgorithm, AmericanoMatchmaking, MexicanoMatchmaking};
+use crate::MatchmakingAlgorithmType;
 
 #[derive(Clone, PartialEq)]
 pub struct Team {
@@ -71,16 +72,18 @@ pub struct Tournament {
     pub court_config: CourtConfig,
     pub rounds: Vec<Round>,
     pub current_round: usize,
+    pub matchmaking_algorithm: MatchmakingAlgorithmType,
 }
 
 impl Tournament {
-    pub fn new(id: i32, players: Vec<Player>, court_config: CourtConfig) -> Self {
+    pub fn new(id: i32, players: Vec<Player>, court_config: CourtConfig, matchmaking_algorithm: MatchmakingAlgorithmType) -> Self {
         let mut tournament = Self {
             id,
             players,
             court_config,
             rounds: Vec::new(),
             current_round: 0,
+            matchmaking_algorithm,
         };
 
         tournament.generate_first_round();
@@ -89,43 +92,16 @@ impl Tournament {
 
     fn generate_first_round(&mut self) {
         let courts = self.court_config.get_courts();
-        let mut matches = Vec::new();
-        let mut match_id = 0;
-
-        // Simple pairing algorithm: pair players sequentially
-        // For americano, we typically play doubles, so pair every 4 players
-        let mut player_index = 0;
-
-        for court in courts.iter() {
-            if player_index + 3 < self.players.len() {
-                let team1_players = match court.court_type {
-                    CourtType::Double => vec![
-                        self.players[player_index].clone(),
-                        self.players[player_index + 1].clone(),
-                    ],
-                    CourtType::Single => vec![self.players[player_index].clone()],
-                };
-
-                let team2_players = match court.court_type {
-                    CourtType::Double => vec![
-                        self.players[player_index + 2].clone(),
-                        self.players[player_index + 3].clone(),
-                    ],
-                    CourtType::Single => vec![self.players[player_index + 1].clone()],
-                };
-
-                let team1 = Team::new(team1_players);
-                let team2 = Team::new(team2_players);
-
-                matches.push(Match::new(match_id, team1, team2, court.clone()));
-                match_id += 1;
-
-                player_index += match court.court_type {
-                    CourtType::Double => 4,
-                    CourtType::Single => 2,
-                };
-            }
-        }
+        let matches = match &self.matchmaking_algorithm {
+            MatchmakingAlgorithmType::Americano => {
+                let matchmaker = AmericanoMatchmaking::default();
+                matchmaker.generate_matches(&self.players, &courts, &[], 1)
+            },
+            MatchmakingAlgorithmType::Mexicano => {
+                let matchmaker = MexicanoMatchmaking::default();
+                matchmaker.generate_matches(&self.players, &courts, &[], 1)
+            },
+        };
 
         if !matches.is_empty() {
             self.rounds.push(Round::new(1, matches));
@@ -148,42 +124,16 @@ impl Tournament {
 
     fn generate_next_round(&mut self) {
         let courts = self.court_config.get_courts();
-        let mut matches = Vec::new();
-        let mut match_id = self.rounds.iter().map(|r| r.matches.len()).sum::<usize>();
-
-        // Simple rotation algorithm - rotate players for next round
-        let mut player_index = (self.current_round * 2) % self.players.len();
-
-        for court in courts.iter() {
-            if player_index + 3 < self.players.len() {
-                let team1_players = match court.court_type {
-                    CourtType::Double => vec![
-                        self.players[player_index].clone(),
-                        self.players[(player_index + 1) % self.players.len()].clone(),
-                    ],
-                    CourtType::Single => vec![self.players[player_index].clone()],
-                };
-
-                let team2_players = match court.court_type {
-                    CourtType::Double => vec![
-                        self.players[(player_index + 2) % self.players.len()].clone(),
-                        self.players[(player_index + 3) % self.players.len()].clone(),
-                    ],
-                    CourtType::Single => vec![self.players[(player_index + 1) % self.players.len()].clone()],
-                };
-
-                let team1 = Team::new(team1_players);
-                let team2 = Team::new(team2_players);
-
-                matches.push(Match::new(match_id, team1, team2, court.clone()));
-                match_id += 1;
-
-                player_index = (player_index + match court.court_type {
-                    CourtType::Double => 4,
-                    CourtType::Single => 2,
-                }) % self.players.len();
-            }
-        }
+        let matches = match &self.matchmaking_algorithm {
+            MatchmakingAlgorithmType::Americano => {
+                let matchmaker = AmericanoMatchmaking::default();
+                matchmaker.generate_matches(&self.players, &courts, &self.rounds, self.current_round + 1)
+            },
+            MatchmakingAlgorithmType::Mexicano => {
+                let matchmaker = MexicanoMatchmaking::default();
+                matchmaker.generate_matches(&self.players, &courts, &self.rounds, self.current_round + 1)
+            },
+        };
 
         if !matches.is_empty() {
             self.rounds.push(Round::new(self.current_round + 1, matches));
@@ -243,6 +193,71 @@ impl Tournament {
         });
 
         leaderboard
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::components::{CourtType};
+
+    // Helper function to create test players
+    fn create_test_players(count: usize) -> Vec<Player> {
+        (0..count)
+            .map(|i| Player {
+                id: i,
+                name: format!("Player {}", i + 1),
+            })
+            .collect()
+    }
+
+    // Helper function to create test courts
+    fn create_test_court() -> CourtConfig {
+        CourtConfig {
+            single_courts: 0,
+            double_courts: 1,
+        }
+    }
+
+    #[test]
+    fn test_tournament_with_americano_algorithm() {
+        let players = create_test_players(4);
+        let court_config = create_test_court();
+
+        let tournament = Tournament::new(1, players, court_config, MatchmakingAlgorithmType::Americano);
+
+        assert_eq!(tournament.matchmaking_algorithm, MatchmakingAlgorithmType::Americano);
+        assert_eq!(tournament.rounds.len(), 1);
+        assert!(!tournament.rounds[0].matches.is_empty());
+    }
+
+    #[test]
+    fn test_tournament_with_mexicano_algorithm() {
+        let players = create_test_players(4);
+        let court_config = create_test_court();
+
+        let tournament = Tournament::new(1, players, court_config, MatchmakingAlgorithmType::Mexicano);
+
+        assert_eq!(tournament.matchmaking_algorithm, MatchmakingAlgorithmType::Mexicano);
+        assert_eq!(tournament.rounds.len(), 1);
+        assert!(!tournament.rounds[0].matches.is_empty());
+    }
+
+    #[test]
+    fn test_algorithm_switching_creates_different_tournaments() {
+        let players = create_test_players(6);
+        let court_config = create_test_court();
+
+        let americano_tournament = Tournament::new(1, players.clone(), court_config.clone(), MatchmakingAlgorithmType::Americano);
+        let mexicano_tournament = Tournament::new(1, players, court_config, MatchmakingAlgorithmType::Mexicano);
+
+        // Both should create tournaments successfully
+        assert_eq!(americano_tournament.rounds.len(), 1);
+        assert_eq!(mexicano_tournament.rounds.len(), 1);
+
+        // They should use different algorithms
+        assert_eq!(americano_tournament.matchmaking_algorithm, MatchmakingAlgorithmType::Americano);
+        assert_eq!(mexicano_tournament.matchmaking_algorithm, MatchmakingAlgorithmType::Mexicano);
     }
 }
 

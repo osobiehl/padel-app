@@ -1,18 +1,33 @@
 // The dioxus prelude contains a ton of common items used in dioxus apps. It's a good idea to import wherever you
 // need dioxus
+use components::{CourtConfig, Player};
 use dioxus::prelude::*;
-use components::{Player, CourtConfig};
 
 use views::{Home, Navbar, Tournament};
+
+#[derive(Clone, PartialEq)]
+pub enum MatchmakingAlgorithmType {
+    Americano,
+    Mexicano,
+}
+
+impl Default for MatchmakingAlgorithmType {
+    fn default() -> Self {
+        Self::Americano
+    }
+}
 
 #[derive(Clone, PartialEq)]
 pub struct TournamentConfig {
     pub points_per_round: i32,
     pub is_ended: bool,
+    pub matchmaking_algorithm: MatchmakingAlgorithmType,
 }
 
 /// Define a components module that contains all shared components for our app.
 mod components;
+/// Define a matchmaking module that contains algorithms for generating tournament matches.
+mod matchmaking;
 /// Define a views module that contains the UI for all Layouts and Routes for our app.
 mod views;
 
@@ -56,12 +71,13 @@ fn App() -> Element {
     // Create global signals for tournament configuration
     let players = use_signal(|| Vec::<Player>::new());
     let court_config = use_signal(|| CourtConfig {
-        single_courts: 2,
-        double_courts: 1,
+        single_courts: 1,
+        double_courts: 2,
     });
     let tournament_config = use_signal(|| TournamentConfig {
         points_per_round: 21,
         is_ended: false,
+        matchmaking_algorithm: MatchmakingAlgorithmType::default(),
     });
 
     // Provide global context for tournament configuration

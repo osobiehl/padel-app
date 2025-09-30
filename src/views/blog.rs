@@ -1,6 +1,6 @@
 use crate::Route;
 use crate::components::{Tournament as TournamentStruct, Player, CourtConfig, PlayerStats};
-use crate::TournamentConfig;
+use crate::{TournamentConfig, MatchmakingAlgorithmType};
 use dioxus::prelude::*;
 
 const TOURNAMENT_CSS: Asset = asset!("/assets/styling/tournament.css");
@@ -22,10 +22,10 @@ pub fn Tournament(id: i32) -> Element {
 
         // Only create tournament if we have sufficient players and courts
         if player_list.len() >= 4 && court_conf.total_courts() > 0 {
-            TournamentStruct::new(id, player_list, court_conf)
+            TournamentStruct::new(id, player_list, court_conf, tournament_config.read().matchmaking_algorithm.clone())
         } else {
             // Create empty tournament structure for display
-            TournamentStruct::new(id, Vec::new(), CourtConfig { single_courts: 0, double_courts: 0 })
+            TournamentStruct::new(id, Vec::new(), CourtConfig { single_courts: 0, double_courts: 0 }, MatchmakingAlgorithmType::default())
         }
     });
 
