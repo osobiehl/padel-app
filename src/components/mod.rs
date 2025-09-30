@@ -7,3 +7,6 @@ pub use hero::{Player, PlayerManager};
 
 mod echo;
 pub use echo::{Court, CourtConfig, CourtManager, CourtType};
+
+mod tournament;
+pub use tournament::{Tournament, Match};

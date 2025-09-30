@@ -1,14 +1,14 @@
 use crate::components::{CourtConfig, CourtManager, Player, PlayerManager};
+use crate::{Route, TournamentConfig};
 use dioxus::prelude::*;
 
 /// The Home page component that will be rendered when the current route is `[Route::Home]`
 #[component]
 pub fn Home() -> Element {
-    let players = use_signal(|| Vec::<Player>::new());
-    let court_config = use_signal(|| CourtConfig {
-        single_courts: 2,
-        double_courts: 1,
-    });
+    // Use global context instead of local signals
+    let players: Signal<Vec<Player>> = use_context();
+    let court_config: Signal<CourtConfig> = use_context();
+    let tournament_config: Signal<TournamentConfig> = use_context();
 
     rsx! {
         div {
@@ -33,10 +33,16 @@ pub fn Home() -> Element {
                     CourtManager { court_config }
                 }
 
+                div {
+                    class: "configuration-section",
+                    TournamentSettings { tournament_config }
+                }
+
                 if !players.read().is_empty() && court_config.read().total_courts() > 0 {
                     div {
                         class: "tournament-actions",
-                        button {
+                        Link {
+                            to: Route::Tournament { id: 1 },
                             class: "start-tournament-btn",
                             "Start Tournament"
                         }
@@ -46,6 +52,40 @@ pub fn Home() -> Element {
                             p { "Ready to start with {players.read().len()} players on {court_config.read().total_courts()} courts" }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn TournamentSettings(tournament_config: Signal<TournamentConfig>) -> Element {
+    rsx! {
+        div {
+            class: "tournament-settings",
+            h2 { "Tournament Settings" }
+
+            div {
+                class: "setting-item",
+                label {
+                    "Points per Round: "
+                    input {
+                        r#type: "number",
+                        min: "1",
+                        max: "50",
+                        value: "{tournament_config.read().points_per_round}",
+                        oninput: move |event| {
+                            if let Ok(value) = event.value().parse::<i32>() {
+                                tournament_config.with_mut(|config| {
+                                    config.points_per_round = value;
+                                });
+                            }
+                        }
+                    }
+                }
+                p {
+                    class: "setting-description",
+                    "Total points that should be scored in each match (default: 21)"
                 }
             }
         }

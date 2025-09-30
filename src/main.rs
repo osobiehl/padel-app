@@ -1,8 +1,15 @@
 // The dioxus prelude contains a ton of common items used in dioxus apps. It's a good idea to import wherever you
 // need dioxus
 use dioxus::prelude::*;
+use components::{Player, CourtConfig};
 
 use views::{Home, Navbar, Tournament};
+
+#[derive(Clone, PartialEq)]
+pub struct TournamentConfig {
+    pub points_per_round: i32,
+    pub is_ended: bool,
+}
 
 /// Define a components module that contains all shared components for our app.
 mod components;
@@ -46,13 +53,28 @@ fn main() {
 /// Components should be annotated with `#[component]` to support props, better error messages, and autocomplete
 #[component]
 fn App() -> Element {
+    // Create global signals for tournament configuration
+    let players = use_signal(|| Vec::<Player>::new());
+    let court_config = use_signal(|| CourtConfig {
+        single_courts: 2,
+        double_courts: 1,
+    });
+    let tournament_config = use_signal(|| TournamentConfig {
+        points_per_round: 21,
+        is_ended: false,
+    });
+
+    // Provide global context for tournament configuration
+    use_context_provider(|| players);
+    use_context_provider(|| court_config);
+    use_context_provider(|| tournament_config);
+
     // The `rsx!` macro lets us define HTML inside of rust. It expands to an Element with all of our HTML inside.
     rsx! {
         // In addition to element and text (which we will see later), rsx can contain other components. In this case,
         // we are using the `document::Link` component to add a link to our favicon and main CSS file into the head of our app.
         document::Link { rel: "icon", href: FAVICON }
         document::Link { rel: "stylesheet", href: MAIN_CSS }
-
 
         // The router component renders the route enum we defined above. It will handle synchronization of the URL and render
         // the layouts and components for the active route.
